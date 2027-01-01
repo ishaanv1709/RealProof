@@ -1,7 +1,7 @@
 import * as E from './engine.mjs'
-import {paint} from './landscape.mjs'
+
 const $=id=>document.getElementById(id),r=!!$('form'),name=r?'RealProof':'GraphCert'
-paint(r)
+
 let data,index=0,selected=null,timer,code
 const core=fetch('CoreProof.lean').then(res=>res.text()).then(s=>$('core').textContent=s)
 const labels=['Reassign a pair','Crowded left shore','One shared resource','Perfect diagonal','Long detour','Complete 3 × 3','Nested choices','Two components','Flexible first job','Isolated vertices','Empty graph','Single job','Five-cycle of choices','Tight groups','Three resources','Shared destinations','Last-minute swap','Shrinking options','Two bottlenecks','Staircase','Triangular choices','Sparse overlap','Separated groups','Reverse staircase','Forced first choice']
@@ -11,13 +11,13 @@ function graph(m=data.m){
  let y=i=>40+i*74
  let s=edges.slice().sort((a,b)=>+m.includes(a)-+m.includes(b)).map(([i,j])=>{
  let hit=m.some(([u,v])=>u===i&&v===j)
- return '<path d="M78 '+y(i)+'L402 '+y(j)+'" stroke="'+(hit?'var(--mark)':'#cad4d2')+'" stroke-width="'+(hit?5:2)+'"/>'}).join('')
+ return '<path d="M70 '+y(i)+' C235 '+y(i)+' 245 '+y(j)+' 410 '+y(j)+'" stroke="'+(hit?'var(--mark)':'#c2cada')+'" stroke-width="'+(hit?5:2)+'"/>'}).join('')
  for(let k=0;k<10;k++){
- let x=k%2?402:78,b=y(k>>1)
- s+='<g role="button" tabindex="0" aria-label="Vertex '+vertex(k)+'" data-k="'+k+'" transform="translate('+x+' '+b+')">'+(c.includes(k)?'<circle r="31" fill="none" stroke="var(--accent)" stroke-width="2.5"/>':'')+'<circle r="24" fill="'+(selected===k?'var(--accent)':'var(--ink)')+'"/><text text-anchor="middle" y="7" fill="white" font-size="20">'+vertex(k)+'</text></g>'
+ let x=k%2?410:70,b=y(k>>1)
+ s+='<g role="button" tabindex="0" aria-label="Vertex '+vertex(k)+'" data-k="'+k+'" transform="translate('+x+' '+b+')">'+(c.includes(k)?'<circle r="28" fill="none" stroke="var(--accent)" stroke-width="2.5"/>':'')+'<circle r="21" fill="'+(selected===k?'#03735f':'var(--ink)')+'"/><text text-anchor="middle" y="7" fill="white" font-size="18">'+vertex(k)+'</text></g>'
  }
  $('plot').innerHTML='<svg viewBox="0 0 480 376">'+s+'</svg>'
- $('caption').textContent='Bold lines show pairs. Rings mark the final vertex cover. '+(selected!==null?'Selected '+vertex(selected)+'. Choose the opposite side.':'')
+ $('caption').textContent='Blue lines show pairs. Teal rings mark the minimum cover. '+(selected!==null?'Selected '+vertex(selected)+'. Choose the opposite side.':'')
 }
 function edit(e){
  let el=e.target.closest('[data-k]');if(!el)return
@@ -45,15 +45,15 @@ function polynomial(){
  let s=''
  for(let i=0;i<signs.length;i++){
  let l=X(xs[i-1]??-R),h=X(xs[i]??R)
- s+='<rect x="'+l+'" y="15" width="'+(h-l)+'" height="312" fill="'+(signs[i]<0?'#ffdfcf':'#f1eefb')+'"/>'
+ s+='<rect x="'+l+'" y="15" width="'+(h-l)+'" height="312" fill="'+(signs[i]<0?'#ffdbd4':'#fff5e8')+'"/>'
  }
  for(let i=0;i<9;i++)s+='<path stroke="#28244219" d="M'+(30+i*57.5)+' 15v312"/>'
  s+='<path stroke="#625976" d="M30 177H490M260 15V327"/><polyline stroke="var(--mark)" stroke-width="4" fill="none" points="'+values.map((v,i)=>(30+i*.92)+','+y(v)).join(' ')+'"/>'
  for(let x of xs)s+='<circle cx="'+X(x)+'" cy="177" r="6" fill="var(--accent)"/>'
  for(let i of [-1,0,1])s+='<text x="'+X(i*R)+'" y="350" text-anchor="middle" font-size="15">'+Number((i*R).toFixed(2))+'</text>'
  $('plot').innerHTML='<svg viewBox="0 0 520 365" role="img" aria-label="Plot of '+E.poly(p)+'">'+s+'</svg>'
- $('caption').textContent='Orange shading marks negative intervals. The vertical axis uses asinh scaling. Root markers are approximate.'
- $('result').innerHTML='<strong>'+(witness?'False for some x':'True for every real x')+'</strong><div class="result">'+E.poly(p).replaceAll(' * ','')+' ≥ 0</div><p>'+(witness?'At x = '+E.frac(witness)+', the polynomial is strictly negative.':!p.length?'The polynomial is identically zero.':'Every interval between consecutive roots or extending to infinity has positive sign.')+'</p><h3>Distinct real roots</h3>'+(p.length?xs.map(x=>+x.toFixed(5)).join(' · ')||'None':'All real numbers')+'<h3>Signs from left to right</h3>'+signs.map(x=>x<0?'Negative':x?'Positive':'Zero').join(' → ')
+ $('caption').textContent='Coral shading marks negative intervals. The vertical axis uses asinh scaling. Root markers are approximate.'
+ $('result').innerHTML='<strong>'+(witness?'False for some x':'True for every real x')+'</strong><div class="result">'+E.poly(p).replaceAll(' * ','').replace(/\^([2-8])/g,(_,k)=>'⁰¹²³⁴⁵⁶⁷⁸'[k])+' ≥ 0</div><p>'+(witness?'At x = '+E.frac(witness)+', the polynomial is strictly negative.':!p.length?'The polynomial is identically zero.':'Every interval between consecutive roots or extending to infinity has positive sign.')+'</p><h3>Distinct real roots</h3>'+(p.length?xs.map(x=>+x.toFixed(5)).join(' · ')||'None':'All real numbers')+'<h3>Signs from left to right</h3>'+signs.map(x=>x<0?'Negative':x?'Positive':'Zero').join(' → ')
  $('trace').innerHTML=seq.map((f,i)=>'<p>S'+i+' = '+E.poly(f)+'</p>').join('')+roots.map(([a,b],i)=>'<p>Root '+(i+1)+' ∈ ('+E.frac(a)+', '+E.frac(b)+')</p>').join('')
 }
 function update(input){
