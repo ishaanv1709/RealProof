@@ -1,6 +1,7 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 namespace RealProof
 
@@ -25,3 +26,4 @@ theorem equalityCase (x : ℝ) : x^4 - 4*x + 3 = 0 ↔ x = 1 := by
 #print axioms cell
 #print axioms restore
 end RealProof
+
