@@ -1,0 +1,18 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node test.mjs && git diff --exit-code Solutions.lean
+      - uses: leanprover/lean-action@v1
+        with:
+          build: "true"
+      - run: |
+          if grep -Enw 'sorry|admit|axiom' *.lean; then exit 1; fi
