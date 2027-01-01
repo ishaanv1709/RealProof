@@ -1,3 +1,5 @@
 .lake/
 .vercel/
 *.olean
+node_modules/
+.env*

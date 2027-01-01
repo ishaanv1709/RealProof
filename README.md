@@ -15,7 +15,7 @@ lake build
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Visit http://127.0.0.1:8000 and download Demo.lean. Save it in this directory and run `lake env lean Demo.lean`. The website is static and runs entirely in the browser. The pinned Lean 4.24.0 environment checks the proof. A download alone is not a verification result.
+Visit http://127.0.0.1:8000 and download Demo.lean. Save it in this directory and run `lake env lean Demo.lean`. Click **Verify with Lean 4** for a live server check, or use the local command above. A local static server supports the editor and exports. The verification endpoint requires a Vercel project with Sandbox access and OIDC.
 
 ## Proof development
 
@@ -40,3 +40,9 @@ All 1,331 coefficient triples in [−5,5]³ are checked against a discriminant o
 - lake-manifest.json pins the transitive dependencies.
 
 Developed with AI assistance. MIT license for this repository's own source. Dependencies retain their original licenses.
+
+## Online kernel check
+
+POST /api/verify accepts JSON with an input field containing a polynomial string. It never accepts user-supplied Lean code. The server validates input, constructs the certificate again and invokes Lean 4.24.0 with pinned Mathlib in a project-specific sandbox. A successful check requires a clean exit and an axiom report for caseDemo without sorryAx. The page compares the returned theorem text with the displayed proof. Editing clears the receipt. The proof covers the inequality or a counterexample and direct evaluations for exact rational roots. The Sturm count and multiplicity labels are computed separately.
+
+The first request can require a toolchain setup. The sandbox uses automatic suspension and a single retained snapshot. Checks may fail if the hosting quota, time or proof-size limit is exceeded. Use npm ci and vercel dev for development with a linked Vercel project. The production function timeout is configured in vercel.json.

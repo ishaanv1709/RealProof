@@ -106,3 +106,15 @@ summary{font-weight:580;font-size:18px}
 #result strong{color:var(--ink)}
 @media(max-width:760px){.front p{max-width:90%}.front{padding-bottom:28px}.real .art{height:58%}}
 @media(min-width:761px) and (max-width:980px){.real #select{order:1;margin:0}.real .tools{gap:8px}.real #reset{order:2}.real #formula{width:190px}}
+
+.answers{min-width:0;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.answers #result{border:0;padding-bottom:18px}
+.verify{margin-top:auto;padding:0 clamp(24px,3vw,48px) 26px;overflow-wrap:anywhere}
+#verify{width:100%;background:var(--mark);color:white;font-size:15px}
+#status{font-size:13px;color:var(--muted);margin-top:9px}
+#status.checked{color:#096442;font-weight:600}
+#audit{font:12px/1.5 monospace;color:var(--muted);display:block;margin-top:4px}
+.root small{margin-left:7px}
+#result h3{margin-top:14px}
+.real #select{max-width:min(310px,100%)}
+@media(max-width:760px){.answers{border:0;border-top:1px solid var(--line)}.verify{padding:0 24px 22px}.real #select{max-width:70%}}

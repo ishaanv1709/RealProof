@@ -24,6 +24,7 @@ theorem case1 : ∀ x : ℝ, 0 ≤ x^4 - 4 * x + 3 := by
   · norm_num
   · ring
   · positivity
+example : (fun x : ℝ => x^4 - 4 * x + 3) (1) = 0 := by norm_num
 
 theorem case2 : ¬ (∀ x : ℝ, 0 ≤ x^2 - 2) := by
   intro h
@@ -32,8 +33,12 @@ theorem case2 : ¬ (∀ x : ℝ, 0 ≤ x^2 - 2) := by
 
 theorem case3 : ¬ (∀ x : ℝ, 0 ≤ x^4 - 5 * x^2 + 4) := by
   intro h
-  have bad := h (-262143/131072)
+  have bad := h (-35184372088831/17592186044416)
   norm_num at bad
+example : (fun x : ℝ => x^4 - 5 * x^2 + 4) (-2) = 0 := by norm_num
+example : (fun x : ℝ => x^4 - 5 * x^2 + 4) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^4 - 5 * x^2 + 4) (1) = 0 := by norm_num
+example : (fun x : ℝ => x^4 - 5 * x^2 + 4) (2) = 0 := by norm_num
 
 theorem case4 : ∀ x : ℝ, 0 ≤ x^4 - 4 * x^2 + 4 := by
   intro x
@@ -44,6 +49,9 @@ theorem case5 : ¬ (∀ x : ℝ, 0 ≤ x^3 - x) := by
   intro h
   have bad := h (-3)
   norm_num at bad
+example : (fun x : ℝ => x^3 - x) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^3 - x) (0) = 0 := by norm_num
+example : (fun x : ℝ => x^3 - x) (1) = 0 := by norm_num
 
 theorem case6 : ∀ x : ℝ, 0 ≤ x^2 + 1 := by
   intro x
@@ -54,6 +62,7 @@ theorem case7 : ∀ x : ℝ, 0 ≤ x^2 - 6 * x + 9 := by
   intro x
   refine restore (s := x - 3) (q := 1) (by ring) ?_
   positivity
+example : (fun x : ℝ => x^2 - 6 * x + 9) (3) = 0 := by norm_num
 
 theorem case8 : ∀ x : ℝ, 0 ≤ x^4 + x + 1 := by
   intro x
@@ -88,6 +97,8 @@ theorem case9 : ∀ x : ℝ, 0 ≤ x^6 - 3 * x^2 + 2 := by
   intro x
   refine restore (s := - x^2 + 1) (q := x^2 + 2) (by ring) ?_
   positivity
+example : (fun x : ℝ => x^6 - 3 * x^2 + 2) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^6 - 3 * x^2 + 2) (1) = 0 := by norm_num
 
 theorem case10 : ¬ (∀ x : ℝ, 0 ≤ x^2 - 2 * x - 1) := by
   intro h
@@ -98,21 +109,29 @@ theorem case11 : ¬ (∀ x : ℝ, 0 ≤ x^3 - 3 * x + 2) := by
   intro h
   have bad := h (-5)
   norm_num at bad
+example : (fun x : ℝ => x^3 - 3 * x + 2) (-2) = 0 := by norm_num
+example : (fun x : ℝ => x^3 - 3 * x + 2) (1) = 0 := by norm_num
 
 theorem case12 : ¬ (∀ x : ℝ, 0 ≤ - x^2 + 4) := by
   intro h
   have bad := h (-6)
   norm_num at bad
+example : (fun x : ℝ => - x^2 + 4) (-2) = 0 := by norm_num
+example : (fun x : ℝ => - x^2 + 4) (2) = 0 := by norm_num
 
 theorem case13 : ¬ (∀ x : ℝ, 0 ≤ x^4 - 1) := by
   intro h
   have bad := h (0)
   norm_num at bad
+example : (fun x : ℝ => x^4 - 1) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^4 - 1) (1) = 0 := by norm_num
 
 theorem case14 : ∀ x : ℝ, 0 ≤ x^4 - 2 * x^2 + 1 := by
   intro x
   refine restore (s := - x^2 + 1) (q := 1) (by ring) ?_
   positivity
+example : (fun x : ℝ => x^4 - 2 * x^2 + 1) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^4 - 2 * x^2 + 1) (1) = 0 := by norm_num
 
 theorem case15 : ∀ x : ℝ, 0 ≤ x^6 + 1 := by
   intro x
@@ -165,8 +184,10 @@ theorem case17 : ∀ x : ℝ, 0 ≤ x^4 - 2 * x + 2 := by
 
 theorem case18 : ¬ (∀ x : ℝ, 0 ≤ x^2 - 7 * x + 12) := by
   intro h
-  have bad := h (196609/65536)
+  have bad := h (211106232532993/70368744177664)
   norm_num at bad
+example : (fun x : ℝ => x^2 - 7 * x + 12) (3) = 0 := by norm_num
+example : (fun x : ℝ => x^2 - 7 * x + 12) (4) = 0 := by norm_num
 
 theorem case19 : ¬ (∀ x : ℝ, 0 ≤ x^5 - 4 * x + 2) := by
   intro h
@@ -186,6 +207,8 @@ theorem case22 : ¬ (∀ x : ℝ, 0 ≤ x^6 - 1) := by
   intro h
   have bad := h (0)
   norm_num at bad
+example : (fun x : ℝ => x^6 - 1) (-1) = 0 := by norm_num
+example : (fun x : ℝ => x^6 - 1) (1) = 0 := by norm_num
 
 theorem case23 : ∀ x : ℝ, 0 ≤ x^4 + 2 * x^2 + 1 := by
   intro x
@@ -201,5 +224,6 @@ theorem case25 : ∀ x : ℝ, 0 ≤ 4 * x^2 - 4 * x + 1 := by
   intro x
   refine restore (s := 2 * x - 1) (q := 1) (by ring) ?_
   positivity
+example : (fun x : ℝ => 4 * x^2 - 4 * x + 1) (1/2) = 0 := by norm_num
 
 #print axioms case1

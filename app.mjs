@@ -38,6 +38,7 @@ function matching(){
 function polynomial(){
  const {p,roots,signs,witness,seq}=data
  let num=([a,b])=>Number(a)/Number(b),xs=roots.map(([a,b])=>(num(a)+num(b))/2)
+ const rootList=!p.length?'Every real number':!xs.length?'No real roots':data.info.map(({exact,multiplicity},i)=>'<div class="root">x '+(exact?'= '+E.frac(exact):'≈ '+Number(xs[i].toPrecision(8)))+(multiplicity>1?' <small>Multiplicity '+multiplicity+'</small>':'')+'</div>').join('')
  let R=Math.max(2,...xs.map(Math.abs))*1.35
  let f=x=>p.reduceRight((a,v)=>a*x+Number(v),0)
  let values=Array.from({length:501},(_,i)=>f((i/250-1)*R)),scale=Math.max(1,...values.map(Math.abs))*.25
@@ -53,16 +54,17 @@ function polynomial(){
  for(let i of [-1,0,1])s+='<text x="'+X(i*R)+'" y="350" text-anchor="middle" font-size="15">'+Number((i*R).toFixed(2))+'</text>'
  $('plot').innerHTML='<svg viewBox="0 0 520 365" role="img" aria-label="Plot of '+E.poly(p)+'">'+s+'</svg>'
  $('caption').textContent='Coral shading marks negative intervals. The vertical axis uses asinh scaling. Root markers are approximate.'
- $('result').innerHTML='<strong>'+(witness?'False for some x':'True for every real x')+'</strong><div class="result">'+E.poly(p).replaceAll(' * ','').replace(/\^([2-8])/g,(_,k)=>'⁰¹²³⁴⁵⁶⁷⁸'[k])+' ≥ 0</div><p>'+(witness?'At x = '+E.frac(witness)+', the polynomial is strictly negative.':!p.length?'The polynomial is identically zero.':'Every interval between consecutive roots or extending to infinity has positive sign.')+'</p><h3>Distinct real roots</h3>'+(p.length?xs.map(x=>+x.toFixed(5)).join(' · ')||'None':'All real numbers')+'<h3>Signs from left to right</h3>'+signs.map(x=>x<0?'Negative':x?'Positive':'Zero').join(' → ')
+ $('result').innerHTML='<strong>'+(witness?'False for some x':'True for every real x')+'</strong><div class="result">'+E.poly(p).replaceAll(' * ','').replace(/\^([2-8])/g,(_,k)=>'⁰¹²³⁴⁵⁶⁷⁸'[k])+' ≥ 0</div><p>'+(witness?'At x = '+E.frac(witness)+', the polynomial is strictly negative.':!p.length?'The polynomial is identically zero.':!roots.length?'The polynomial stays strictly positive.':signs.every(v=>v>0)?'The curve touches zero at each root and stays positive everywhere else.':'Check the signs between roots.')+'</p><h3>Distinct real roots · '+(p.length?xs.length:'∞')+'</h3>'+rootList+'<h3>Signs from left to right</h3>'+signs.map(x=>x<0?'Negative':x?'Positive':'Zero').join(' → ')
  $('trace').innerHTML=seq.map((f,i)=>'<p>S'+i+' = '+E.poly(f)+'</p>').join('')+roots.map(([a,b],i)=>'<p>Root '+(i+1)+' ∈ ('+E.frac(a)+', '+E.frac(b)+')</p>').join('')
 }
 function update(input){
+ invalidate();currentInput=input
  clearInterval(timer);selected=null;$('msg').textContent=''
  try{
  data=E.solve(input)
  if(r)polynomial();else matching()
- code=E.proof(data);$('source').textContent=code;$('download').disabled=false
- }catch(e){$('msg').textContent=e.message;$('download').disabled=true;$('source').textContent='No proof generated.';code='';for(let id of ['result','plot','trace','caption'])$(id).textContent='';data=null}
+ code=E.proof(data);$('verify').disabled=false;$('status').textContent='Run the proof online. No installation needed.';$('source').textContent=code;$('download').disabled=false
+ }catch(e){$('status').textContent='No valid proof to check.';$('msg').textContent=e.message;$('download').disabled=true;$('source').textContent='No proof generated.';code='';for(let id of ['result','plot','trace','caption'])$(id).textContent='';data=null}
  $('json').disabled=!data
 }
 function load(i){
@@ -72,6 +74,7 @@ function load(i){
 }
 E.cases.forEach((c,i)=>{
  let title=r?c:labels[i],n=String(i+1).padStart(2,'0')
+ if(r){const d=E.solve(c);title+=' · '+(!d.p.length?'All real x':d.roots.length+(d.roots.length===1?' root':' roots'))}
  $('select').add(new Option(n+' · '+title,i))
  let b=document.createElement('button');b.innerHTML='<span>'+n+'</span>'+title+'<b>↗</b>';b.onclick=()=>{load(i);location.hash='lab';$('lab').scrollIntoView()};$('library').append(b)
 })
@@ -89,4 +92,51 @@ else{
 function save(file,text){let a=document.createElement('a');a.download=file;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('download').onclick=async()=>save('Demo.lean',(await core)+'\nopen '+name+'\nset_option maxHeartbeats 4000000\nset_option maxRecDepth 8000\n'+code)
 $('json').onclick=()=>save(name+'.json',JSON.stringify(data,(_,v)=>typeof v==='bigint'?String(v):v,2))
+let revision=0,currentInput,pending
+function invalidate(){
+ revision++
+ pending?.abort()
+ $('verify').disabled=true
+ $('verify').textContent='Verify with Lean 4'
+ $('status').textContent='Solve the new input before verifying.'
+ $('audit').textContent=''
+ $('status').className=''
+}
+$('verify').onclick=async()=>{
+ const turn=revision,controller=new AbortController()
+ pending=controller
+ $('verify').disabled=true
+ $('verify').textContent='Checking…'
+ $('status').className=''
+ $('status').textContent='Starting Lean 4 and checking the proof…'
+ $('audit').textContent=''
+ const notice=setTimeout(()=>{if(turn===revision)$('status').textContent='Preparing Lean and Mathlib. A cold start can take several minutes.'},12000)
+ try{
+  const res=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input:currentInput}),signal:controller.signal})
+  const out=await res.json()
+  if(turn!==revision)return
+  if(!res.ok||out.verified!==true)throw Error(out.message||'No proof confirmation. Please retry.')
+  if(out.source!==code)throw Error('The proof changed. Reload before verifying.')
+  $('status').className='checked'
+  $('status').textContent='✓ Lean '+out.version+' verified '+(r?(data.witness?'the counterexample':'nonnegativity for every real x'):'matching and cover optimality')+' · '+(out.ms/1000).toFixed(1)+' s'
+  $('audit').textContent=out.audit
+  $('verify').textContent='Verify again'
+ }catch(e){
+  if(turn!==revision)return
+  $('status').textContent=e instanceof SyntaxError||e instanceof TypeError?'Verification service unavailable. Please retry.':e.message
+  $('verify').textContent='Retry verification'
+ }finally{
+  clearTimeout(notice)
+  if(turn===revision)$('verify').disabled=false
+ }
+}
+if(r)$('formula').addEventListener('input',()=>{
+ invalidate()
+ $('download').disabled=$('json').disabled=true
+ $('source').textContent='Press Solve to update the proof.'
+ $('result').textContent='Press Solve to update the graph and roots.'
+ for(const id of ['trace','caption','plot','msg'])$(id).textContent=''
+})
+
+
 load(0)

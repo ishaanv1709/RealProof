@@ -58,7 +58,7 @@ export function solve(input){
  function isolate(l,r,a,b,depth=0){
  if(a===b)return
  if(depth>240)throw Error('Precision limit reached')
- if(a-b===1&&depth>=16+B.toString(2).length&&evalAt(p,l)&&evalAt(p,r)){roots.push([l,r]);return}
+ if(a-b===1&&depth>=44+B.toString(2).length&&evalAt(p,l)&&evalAt(p,r)){roots.push([l,r]);return}
  let m=mid(l,r)
  while(!evalAt(sf,m))m=mid(l,m)
  let v=variations(m);isolate(l,m,a,v,depth+1);isolate(m,r,v,b,depth+1)
@@ -66,7 +66,7 @@ export function solve(input){
  if(p.length)isolate(lo,hi,variations(lo),variations(hi))
  let samples=[lo,...roots.map(r=>r[1])],signs=samples.map(x=>Number(BigInt(evalAt(p,x)>0n)-BigInt(evalAt(p,x)<0n)))
  let witness=[[0n,1n],[1n,1n],[-1n,1n],...samples].find(x=>evalAt(p,x)<0n)
- return {p,s,q,roots,signs,witness,seq,B}
+ return {p,s,q,roots,signs,witness,seq,B,info:p.length?rootInfo(p,roots):[]}
 }
 export function poly(p,x='x'){
  return p.map((v,i)=>v?(v<0n?' - ':' + ')+(abs(v)===1n&&i?'':abs(v)+(i?' * ':''))+(i?x+(i===1?'':'^'+i):''):'').reverse().join('').replace(/^ \+ /,'').trim()||'0'
@@ -84,7 +84,7 @@ function expand(q,a,b,d){
  t.forEach((x,k)=>out[k]+=x)
  }return out
 }
-export function proof({p,s,q,witness,B},id='Demo'){
+function inequality({p,s,q,witness,B},id='Demo'){
  let title='theorem case'+id+' : ',goal='∀ x : ℝ, 0 ≤ '+poly(p)
  if(witness)return title+'¬ ('+goal+') := by\n  intro h\n  have bad := h ('+frac(witness)+')\n  norm_num at bad\n'
  let lines=[title+goal+' := by','  intro x']
@@ -118,3 +118,37 @@ export function proof({p,s,q,witness,B},id='Demo'){
  return lines.join('\n')+'\n'
 }
 
+
+// Isolate repeated factors once per multiplicity level. A square-free
+// factor has a simple sign change in a bracket precisely when it owns the root.
+function rootInfo(p,roots){
+ let factors=[],g=common(p,derivative(p))
+ while(g.length>1){
+  let next=common(g,derivative(g))
+  factors.push(div(g,next))
+  g=next
+ }
+ return roots.map(([l,r])=>{
+  let multiplicity=1+factors.filter(f=>(evalAt(f,l)<0n)!==(evalAt(f,r)<0n)).length
+  // Continued-fraction convergents of a sufficiently narrow midpoint.
+  let [a,b]=mid(l,r),sgn=a<0n?-1n:1n
+  a=abs(a)
+  let h=1n,k=0n,u=0n,v=1n,exact=null
+  while(b){
+   const t=a/b
+   ;[h,u,k,v]=[t*h+u,h,t*k+v,k]
+   if(k>abs(p.at(-1)))break
+   const n=sgn*h
+   if(l[0]*k<n*l[1]&&n*r[1]<r[0]*k&&!evalAt(p,[n,k])){exact=[n,k];break}
+   ;[a,b]=[b,a%b]
+  }
+  return {multiplicity,exact}
+ })
+}
+export function proof(result,id='Demo'){
+ let code=inequality(result,id)
+ for(const {exact} of result.info){
+  if(exact)code+='example : (fun x : ℝ => '+poly(result.p)+') ('+frac(exact)+') = 0 := by norm_num\n'
+ }
+ return code
+}
