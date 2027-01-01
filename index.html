@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RealProof · Polynomial inequalities in Lean 4</title><meta name="description" content="Enter a polynomial. Find where it changes sign and see why the inequality holds or fails."><link rel="stylesheet" href="style.css"></head>
+<body class="real"><div class="hero"><canvas aria-hidden="true"></canvas>
+<header><a href="#" class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M5 11 Q18 45 31 6 M5 20H31" fill="none" stroke="#fff" stroke-width="2"/><circle fill="#ffd391" r="3.4" cx="18" cy="23"/></svg>RealProof</a>
+<nav><a href="#lab">Playground</a><a href="#method">Method</a><a href="#cases">Examples</a><a href="#run">Results</a></nav><a class="btn dark" href="https://github.com/ishaanv1709/RealProof">GitHub ↗</a></header>
+<div class="intro"><div class="tag">Open source · Lean 4</div>
+<h1>Always <i>nonnegative?</i></h1><p>Enter a polynomial. Find where it changes sign and see why the inequality holds or fails.</p>
+<div class="actions"><a class="btn dark" href="#lab">Test an inequality &nbsp; ↓</a><a class="btn" href="#proof">Read the proof</a></div></div></div>
+<main><section id="lab"><h2>Follow the <i>sign.</i></h2>
+<p>Enter p(x) with integer coefficients up to degree 8. We test p(x) ≥ 0 for every real x.</p>
+<div class="row"><form id="form"><input aria-label="Polynomial" maxlength="100" id="formula" required> <button class="dark">Solve</button></form><select id="select" aria-label="Load example"></select><button id="reset">Reset</button></div>
+<p id="msg" role="status"></p>
+<div class="split"><figure><div class="plot" id="plot"></div><figcaption id="caption"></figcaption></figure>
+<div aria-live="polite" id="result"></div></div>
+<details><summary>Sturm sequence and rational bounds</summary><div id="trace"></div></details>
+<details id="proof" open><summary>Lean 4 proof for this input</summary><p>Generated in your browser. To check this instance, download the standalone source and run it in the project environment.</p><pre id="source"></pre>
+<button id="download">Download .lean ↓</button> <button id="json">Export data ↓</button></details>
+</section>
+<section id="method"><h2>Why it <i>works.</i></h2>
+<div class="split"><div><h3>01 &nbsp; Count distinct roots</h3><p>Divide out the common factor of p and its derivative. For the resulting square-free polynomial, build a Sturm sequence by taking negative remainders. The drop in sign variations between two non-root endpoints counts the roots between them.</p>
+<h3>02 &nbsp; Test the gaps</h3><p>Bisect until each interval contains one root. Continuity makes the sign constant between roots. One exact negative sample disproves the universal claim, even when the dip is too small to see on the plot.</p></div>
+<div><h3>03 &nbsp; Give Lean a witness</h3><p>For a true inequality, extract a square and rewrite the remaining factor on smaller intervals as sums of products of nonnegative distances to endpoints. On the outer rays, use powers of distance from the cut. Lean checks each identity with ring and the signs with positivity.</p></div></div>
+<h3>A root that never crosses</h3><p class="result">x⁴ − 4x + 3 = (x − 1)² ((x + 1)² + 2)</p><p>The second factor is at least 2. The first vanishes only at 1. A check that looked only for sign changes would miss this root.</p>
+<h3>One sample per interval</h3><p>The sample criterion in Lean proves that checking one positive value in each connected, root-free region suffices, given coverage of every non-root. The exported proofs check the final claim independently. <a href="https://github.com/ishaanv1709/RealProof/blob/main/SignChart.lean">Read the formal proof ↗</a></p><details><summary>Explore the theorem dependencies</summary><p>Case proof → restore → nonnegative square and cell → multiplication by a positive scalar. The equality proof uses a separate factorization.</p><pre id="core"></pre></details></section>
+<section id="cases"><h2>25 <i>challenges.</i></h2><p>Choose a case to inspect its result, calculation and reference proof.</p><div id="library"></div></section>
+<section id="run"><h2>Check the <i>results.</i></h2><div class="split"><div><h3>1,331 coefficient triples</h3><p>For every a, b and c from −5 to 5, the solver matched the discriminant and sign tests for ax² + bx + c. The suite also checks every negative witness.</p></div><div><h3>Reproduce locally</h3><p>Use Node 24 and elan. The repository pins Lean 4.24.0 and Mathlib. The browser runs JavaScript. See the <a href="https://github.com/ishaanv1709/RealProof/actions">latest CI build</a> for kernel checks of the 25 saved examples.</p></div></div>
+<pre>git clone https://github.com/ishaanv1709/RealProof.git
+cd RealProof
+node test.mjs
+lake exe cache get
+lake build
+lake env lean Demo.lean  # after saving an export here</pre>
+<a href="https://github.com/ishaanv1709/RealProof/blob/main/Solutions.lean">Read all reference solutions ↗</a></section></main>
+<footer><a href="#">↑ &nbsp; RealProof</a><a href="https://github.com/ishaanv1709/RealProof">Source on GitHub ↗</a></footer>
+<script type="module" src="app.mjs"></script></body></html>
